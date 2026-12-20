@@ -15,6 +15,7 @@
     "EntityFallFlyingMixin",
     "FireworkRocketEntityMixin",
     "ClientPlayerMovementMixin",
+    "ClientPlayerNoFallMixin",
     "ClientPlayerSprintMixin",
     "EntityFluidPhysicsMixin",
     "EntityVirtualPlatformMixin",

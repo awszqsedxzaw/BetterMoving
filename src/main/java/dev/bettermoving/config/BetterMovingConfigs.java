@@ -22,6 +22,14 @@ import java.io.File;
 import java.util.List;
 
 public final class BetterMovingConfigs implements IConfigHandler {
+    public static final ConfigBooleanHotkeyed NO_FALL =
+            new ConfigBooleanHotkeyed(
+                    "noFall",
+                    false,
+                    "",
+                    comment("noFall"),
+                    prettyName("noFall"));
+
     public static final ConfigBooleanHotkeyed IGNORE_FLUID_PHYSICS =
             new ConfigBooleanHotkeyed(
                     "ignoreFluidPhysics",
@@ -293,6 +301,7 @@ public final class BetterMovingConfigs implements IConfigHandler {
                     prettyName("resetMomentum"));
 
     public static final List<IConfigBase> OPTIONS = List.of(
+            NO_FALL,
             IGNORE_FLUID_PHYSICS,
             MODEL,
             VIRTUAL_PLATFORM,
@@ -328,6 +337,7 @@ public final class BetterMovingConfigs implements IConfigHandler {
             ELYTRA_FIREWORK_LIFETIME_FLIGHT_3);
     public static final List<ConfigHotkey> STANDALONE_HOTKEYS = List.of(OPEN_CONFIG_GUI, RESET_MOMENTUM);
     public static final List<IHotkey> ALL_HOTKEYS = List.of(
+            NO_FALL,
             IGNORE_FLUID_PHYSICS,
             VIRTUAL_PLATFORM,
             VOID_PROTECTION_PLATFORM,
@@ -356,6 +366,7 @@ public final class BetterMovingConfigs implements IConfigHandler {
     public static final List<IConfigBase> GUI_OPTIONS = List.of(
             OPEN_CONFIG_GUI,
             RESET_MOMENTUM,
+            NO_FALL,
             IGNORE_FLUID_PHYSICS,
             MODEL,
             VIRTUAL_PLATFORM,

@@ -1,6 +1,8 @@
 {
   "bettermoving.gui.title": "BetterMoving 配置",
   "bettermoving.hotkeys.category": "BetterMoving",
+  "bettermoving.config.name.noFall": "免疫摔落伤害",
+  "bettermoving.config.comment.noFall": "通过移动包报告着地，在原版服务端防止普通摔落伤害。请在下落前开启，本地移动保持不变。不防虚空伤害或鞘翅撞墙伤害，服务端插件可能拒绝此行为。",
   "bettermoving.config.name.ignoreFluidPhysics": "忽略流体物理",
   "bettermoving.config.comment.ignoreFluidPhysics": "修改流体对移动的影响",
   "bettermoving.config.name.model": "移动模型",

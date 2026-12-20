@@ -1,6 +1,8 @@
 {
   "bettermoving.gui.title": "BetterMoving Configuration",
   "bettermoving.hotkeys.category": "BetterMoving",
+  "bettermoving.config.name.noFall": "NoFall",
+  "bettermoving.config.comment.noFall": "Report on-ground movement to prevent ordinary fall damage on vanilla servers. Enable before falling. Local movement stays unchanged. Does not protect against void or Elytra collision damage; server plugins may reject it.",
   "bettermoving.config.name.ignoreFluidPhysics": "Ignore fluid physics",
   "bettermoving.config.comment.ignoreFluidPhysics": "Change how fluids affect movement.",
   "bettermoving.config.name.model": "Movement model",

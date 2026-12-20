@@ -3,6 +3,7 @@ package dev.bettermoving.compat;
 import dev.bettermoving.test.ElytraFireworkCompatProbe;
 import dev.bettermoving.test.RiptideCompatProbe;
 import dev.bettermoving.test.ElytraHoverCompatProbe;
+import dev.bettermoving.test.NoFallCompatProbe;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.network.packet.Packet;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,10 +13,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPlayNetworkHandler.class)
 public abstract class InteractionPacketProbeMixin {
-    @Inject(method = "sendPacket", at = @At("HEAD"))
+    @Inject(method = "sendPacket", at = @At("HEAD"), cancellable = true)
     private void bettermovingTest$observeInteractionPacket(Packet<?> packet, CallbackInfo ci) {
         ElytraFireworkCompatProbe.observePacket(packet);
         RiptideCompatProbe.observePacket(packet);
         ElytraHoverCompatProbe.observePacket(packet);
+        if (NoFallCompatProbe.capturePacket(packet)) {
+            ci.cancel();
+        }
     }
 }

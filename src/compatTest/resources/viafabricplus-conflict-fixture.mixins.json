@@ -5,6 +5,7 @@
   "client": [
     "BoatMovementProbe",
     "ClientPlayerSprintProbe",
+    "ClientPlayerNoFallProbe",
     "ClientWorldPredictionProbe",
     "EntityFlagsProbe",
     "InteractionPacketProbeMixin",
