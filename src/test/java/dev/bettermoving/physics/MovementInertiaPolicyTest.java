@@ -14,14 +14,4 @@ final class MovementInertiaPolicyTest {
         assertFalse(MovementInertiaPolicy.shouldApply(true, false));
     }
 
-    @Test
-    void compensatesForHorizontalDrag() {
-        assertEquals(0.5F, MovementInertiaPolicy.resolveInputSpeed(0.3F, 0.6F), 1.0E-6F);
-        assertEquals(0.6F, MovementInertiaPolicy.resolveInputSpeed(0.3F, 0.5F), 1.0E-6F);
-    }
-
-    @Test
-    void leavesSpeedUnchangedForNonPositiveDrag() {
-        assertEquals(0.3F, MovementInertiaPolicy.resolveInputSpeed(0.3F, 0.0F));
-    }
 }

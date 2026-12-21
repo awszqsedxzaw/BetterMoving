@@ -78,6 +78,9 @@ if (project.hasProperty('bettermovingCompatTest')) {
         if (project.hasProperty('bettermovingSlipperinessCompatTest')) {
             jvmArgs '-Dbettermoving.slipperinessCompatTest=true'
         }
+        if (project.hasProperty('bettermovingNoMovementInertiaCompatTest')) {
+            jvmArgs '-Dbettermoving.noMovementInertiaCompatTest=true'
+        }
         if (project.hasProperty('bettermovingPotionEffectsCompatTest')) {
             jvmArgs '-Dbettermoving.potionEffectsCompatTest=true'
         }

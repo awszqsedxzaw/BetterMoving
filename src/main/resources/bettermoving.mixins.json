@@ -22,7 +22,6 @@
     "EntityFluidStateAccessor",
     "EntityVirtualPlatformMixin",
     "LivingEntityMovementEffectsMixin",
-    "LivingEntityNoMovementInertiaMixin",
     "LivingEntitySlipperinessMixin",
     "PlayerEntityMovementMixin",
     "PlayerEntityPotionEffectsMixin",

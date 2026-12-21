@@ -7,6 +7,7 @@ import dev.bettermoving.entity.ClientFireworkRocketManager;
 import dev.bettermoving.physics.BetterMovingMovementPolicy;
 import dev.bettermoving.physics.FluidMovementContext;
 import dev.bettermoving.physics.LevitationElytraFlight;
+import dev.bettermoving.physics.MovementInertiaPolicy;
 import dev.bettermoving.physics.PotionEffectPolicy;
 import dev.bettermoving.physics.ClientRiptide;
 import net.minecraft.client.MinecraftClient;
@@ -54,6 +55,19 @@ public abstract class PlayerEntityMovementMixin {
                     clientPlayer,
                     this.bettermoving$wasFallFlyingBeforeStop);
         }
+    }
+
+    @Inject(method = "travel", at = @At("HEAD"))
+    private void bettermoving$clearHorizontalMomentum(Vec3d movementInput, CallbackInfo ci) {
+        PlayerEntity player = (PlayerEntity) (Object) this;
+        if (!MovementInertiaPolicy.shouldApply(
+                BetterMovingConfigs.NO_MOVEMENT_INERTIA.getBooleanValue(),
+                player instanceof ClientPlayerEntity
+                        && MinecraftClient.getInstance().player == player)) {
+            return;
+        }
+        Vec3d velocity = player.getVelocity();
+        player.setVelocity(0.0, velocity.y, 0.0);
     }
 
     @Inject(method = "travel", at = @At("HEAD"))

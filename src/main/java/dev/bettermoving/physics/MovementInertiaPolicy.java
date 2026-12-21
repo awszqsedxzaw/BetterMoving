@@ -8,10 +8,4 @@ public final class MovementInertiaPolicy {
         return enabled && localPlayer;
     }
 
-    public static float resolveInputSpeed(float speed, float horizontalDrag) {
-        if (horizontalDrag <= 0.0F) {
-            return speed;
-        }
-        return speed / horizontalDrag;
-    }
 }
