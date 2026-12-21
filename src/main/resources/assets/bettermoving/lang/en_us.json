@@ -24,6 +24,8 @@
   "bettermoving.config.comment.reduceHunger": "Reduce movement hunger on remote vanilla servers. Disabled in singleplayer.",
   "bettermoving.config.name.ignoreSlipperyBlocks": "Ignore slippery blocks",
   "bettermoving.config.comment.ignoreSlipperyBlocks": "Prevent slipping on blocks.",
+  "bettermoving.config.name.noMovementInertia": "No movement inertia",
+  "bettermoving.config.comment.noMovementInertia": "Respond to movement input immediately and stop horizontal movement when input is released. Vertical velocity is preserved.",
   "bettermoving.config.name.continuousAirJumping": "Continuous air jumping",
   "bettermoving.config.comment.continuousAirJumping": "Repeated midair jumps.",
   "bettermoving.config.name.simulateRiptideAnywhere": "Simulate Riptide anywhere",

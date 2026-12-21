@@ -165,6 +165,14 @@ public final class BetterMovingConfigs implements IConfigHandler {
                     comment("ignoreSlipperyBlocks"),
                     prettyName("ignoreSlipperyBlocks"));
 
+    public static final ConfigBooleanHotkeyed NO_MOVEMENT_INERTIA =
+            new ConfigBooleanHotkeyed(
+                    "noMovementInertia",
+                    false,
+                    "",
+                    comment("noMovementInertia"),
+                    prettyName("noMovementInertia"));
+
     public static final ConfigBooleanHotkeyed CONTINUOUS_AIR_JUMPING =
             new ConfigBooleanHotkeyed(
                     "continuousAirJumping",
@@ -338,6 +346,7 @@ public final class BetterMovingConfigs implements IConfigHandler {
             IGNORE_SPRINT_HUNGER,
             REDUCE_HUNGER,
             IGNORE_SLIPPERY_BLOCKS,
+            NO_MOVEMENT_INERTIA,
             CONTINUOUS_AIR_JUMPING,
             SIMULATE_RIPTIDE_ANYWHERE,
             CUSTOM_RIPTIDE_CHARGE_TIME,
@@ -373,6 +382,7 @@ public final class BetterMovingConfigs implements IConfigHandler {
             IGNORE_SPRINT_HUNGER,
             REDUCE_HUNGER,
             IGNORE_SLIPPERY_BLOCKS,
+            NO_MOVEMENT_INERTIA,
             CONTINUOUS_AIR_JUMPING,
             SIMULATE_RIPTIDE_ANYWHERE,
             CUSTOM_RIPTIDE_CHARGE_TIME,
@@ -406,6 +416,7 @@ public final class BetterMovingConfigs implements IConfigHandler {
             IGNORE_SPRINT_HUNGER,
             REDUCE_HUNGER,
             IGNORE_SLIPPERY_BLOCKS,
+            NO_MOVEMENT_INERTIA,
             CONTINUOUS_AIR_JUMPING,
             SIMULATE_RIPTIDE_ANYWHERE,
             CUSTOM_RIPTIDE_CHARGE_TIME,
