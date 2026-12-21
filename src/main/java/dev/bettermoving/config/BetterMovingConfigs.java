@@ -94,6 +94,14 @@ public final class BetterMovingConfigs implements IConfigHandler {
                     comment("ignoreSprintHunger"),
                     prettyName("ignoreSprintHunger"));
 
+    public static final ConfigBooleanHotkeyed REDUCE_HUNGER =
+            new ConfigBooleanHotkeyed(
+                    "reduceHunger",
+                    false,
+                    "",
+                    comment("reduceHunger"),
+                    prettyName("reduceHunger"));
+
     public static final ConfigBooleanHotkeyed BOAT_NOCLIP =
             new ConfigBooleanHotkeyed(
                     "boatNoclip",
@@ -312,6 +320,7 @@ public final class BetterMovingConfigs implements IConfigHandler {
             SIMULATE_BOAT_SPEED,
             SIMULATED_BOAT_TARGET_SPEED,
             IGNORE_SPRINT_HUNGER,
+            REDUCE_HUNGER,
             IGNORE_SLIPPERY_BLOCKS,
             CONTINUOUS_AIR_JUMPING,
             SIMULATE_RIPTIDE_ANYWHERE,
@@ -346,6 +355,7 @@ public final class BetterMovingConfigs implements IConfigHandler {
             BOAT_PLAYER_CONTROLS,
             SIMULATE_BOAT_SPEED,
             IGNORE_SPRINT_HUNGER,
+            REDUCE_HUNGER,
             IGNORE_SLIPPERY_BLOCKS,
             CONTINUOUS_AIR_JUMPING,
             SIMULATE_RIPTIDE_ANYWHERE,
@@ -376,6 +386,7 @@ public final class BetterMovingConfigs implements IConfigHandler {
             BOAT_PLAYER_CONTROLS,
             SIMULATE_BOAT_SPEED,
             IGNORE_SPRINT_HUNGER,
+            REDUCE_HUNGER,
             IGNORE_SLIPPERY_BLOCKS,
             CONTINUOUS_AIR_JUMPING,
             SIMULATE_RIPTIDE_ANYWHERE,

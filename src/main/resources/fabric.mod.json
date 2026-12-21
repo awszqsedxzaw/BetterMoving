@@ -3,7 +3,7 @@
   "id": "bettermoving",
   "version": "${version}",
   "name": "BetterMoving",
-  "description": "Configurable client-side movement with NoFall, fluid movement, momentum reset, virtual platforms, boat controls, air jumping, simulated potion effects, Riptide, and Elytra firework controls.",
+  "description": "Configurable client-side movement with NoFall, reduced remote hunger, fluid movement, momentum reset, virtual platforms, boat controls, air jumping, simulated potion effects, Riptide, and Elytra firework controls.",
   "authors": [
     "BetterMoving contributors"
   ],
