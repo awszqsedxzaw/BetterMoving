@@ -60,10 +60,14 @@ public abstract class PlayerEntityMovementMixin {
     @Inject(method = "travel", at = @At("HEAD"))
     private void bettermoving$clearHorizontalMomentum(Vec3d movementInput, CallbackInfo ci) {
         PlayerEntity player = (PlayerEntity) (Object) this;
-        if (!MovementInertiaPolicy.shouldApply(
+        if (!MovementInertiaPolicy.shouldClearHorizontalMomentum(
                 BetterMovingConfigs.NO_MOVEMENT_INERTIA.getBooleanValue(),
                 player instanceof ClientPlayerEntity
-                        && MinecraftClient.getInstance().player == player)) {
+                        && MinecraftClient.getInstance().player == player,
+                player.getAbilities().flying,
+                player.isFallFlying(),
+                movementInput.x,
+                movementInput.z)) {
             return;
         }
         Vec3d velocity = player.getVelocity();

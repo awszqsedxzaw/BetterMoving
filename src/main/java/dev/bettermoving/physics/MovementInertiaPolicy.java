@@ -8,4 +8,18 @@ public final class MovementInertiaPolicy {
         return enabled && localPlayer;
     }
 
+    public static boolean shouldClearHorizontalMomentum(
+            boolean enabled,
+            boolean localPlayer,
+            boolean flying,
+            boolean fallFlying,
+            double sidewaysInput,
+            double forwardInput) {
+        return shouldApply(enabled, localPlayer)
+                && !flying
+                && !fallFlying
+                && sidewaysInput == 0.0
+                && forwardInput == 0.0;
+    }
+
 }
