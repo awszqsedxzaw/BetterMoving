@@ -5,7 +5,8 @@ import fi.dy.masa.malilib.util.StringUtils;
 
 public enum FluidMovementModel implements IConfigOptionListEntry {
     AIR("air", "bettermoving.config.value.model.air"),
-    WATER("water", "bettermoving.config.value.model.water");
+    WATER("water", "bettermoving.config.value.model.water"),
+    LAVA("lava", "bettermoving.config.value.model.lava");
 
     private static final FluidMovementModel[] VALUES = values();
 

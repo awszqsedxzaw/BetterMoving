@@ -400,7 +400,7 @@ public final class VirtualPlatformCompatProbe {
                 client.world.setBlockState(pos, Blocks.LAVA.getDefaultState(), Block.NOTIFY_LISTENERS);
             }
             BetterMovingConfigs.IGNORE_FLUID_PHYSICS.setBooleanValue(true);
-            BetterMovingConfigs.MODEL.setOptionListValue(model);
+            BetterMovingConfigs.LAVA_FLUID_MODE.setOptionListValue(model);
             BetterMovingConfigs.VIRTUAL_PLATFORM.setBooleanValue(true);
             client.player.baseTick();
             client.player.travel(Vec3d.ZERO);

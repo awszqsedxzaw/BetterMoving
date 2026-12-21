@@ -31,6 +31,19 @@
 - 如果新配置不存在但 `config/fluidair.json` 存在，启动时会读取旧配置并保存为新文件。
 - MaLiLib 的高级热键设置决定组合键、界面内触发和按住触发行为。
 
+## Fluid Mode
+
+开启 `Ignore fluid physics`（忽略流体物理），分别设置 `Air Fluid Mode`、`Water Fluid Mode` 和
+`Lava Fluid Mode`。每项均可选择 `Air`、`Water` 或 `Lava`，决定对应真实环境下的本地移动规则。
+新配置默认分别为 `air`、`water`、`lava`。
+
+例如，将 `Water Fluid Mode` 设为 `Air`、`Lava Fluid Mode` 设为 `Water`，
+即可在水中按空气规则移动、在岩浆中按水规则移动，空气环境仍由 `Air Fluid Mode` 单独决定。
+设置只修改本地移动，不会消除真实水中的窒息或岩浆伤害，服务器也可能校正玩家位置。
+
+旧的 `model` 会自动迁移到 `waterFluidMode` 和 `lavaFluidMode`，
+`airFluidMode` 保持 `air`。已有的新字段优先保留，迁移后保存时移除旧字段，保留原总开关和热键。
+
 ## 从源码构建
 
 项目包含 Gradle Wrapper，不需要单独安装 Gradle。

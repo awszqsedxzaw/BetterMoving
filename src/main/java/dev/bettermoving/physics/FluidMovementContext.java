@@ -2,6 +2,7 @@ package dev.bettermoving.physics;
 
 import dev.bettermoving.config.BetterMovingConfigs;
 import dev.bettermoving.config.FluidMovementModel;
+import dev.bettermoving.mixin.EntityFluidStateAccessor;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -36,14 +37,9 @@ public final class FluidMovementContext {
 
     public static boolean resolveWaterState(
             Entity entity,
-            boolean detectedWaterState,
-            boolean detectedLavaState) {
-        FluidMovementModel model = activeModel(entity);
-        if (model == null) {
-            return detectedWaterState;
-        }
-        return model == FluidMovementModel.WATER
-                && (detectedWaterState || detectedLavaState);
+            boolean detectedWaterState) {
+        return BetterMovingMovementPolicy.resolveMovementState(
+                activeModel(entity), FluidMovementModel.WATER, detectedWaterState);
     }
 
     public static boolean resolveSubmergedWaterState(
@@ -53,13 +49,26 @@ public final class FluidMovementContext {
         if (model == null) {
             return detectedWaterState;
         }
-        return model == FluidMovementModel.WATER
-                && (isCurrentlySubmerged(entity, FluidTags.WATER)
-                || isCurrentlySubmerged(entity, FluidTags.LAVA));
+        return resolveSubmergedWaterState(entity, model, detectedWaterState);
+    }
+
+    public static boolean resolveSubmergedWaterMovementState(Entity entity, boolean detectedWaterState) {
+        FluidMovementModel model = movementModel(entity);
+        return model == null ? detectedWaterState
+                : resolveSubmergedWaterState(entity, model, detectedWaterState);
+    }
+
+    private static boolean resolveSubmergedWaterState(
+            Entity entity, FluidMovementModel model, boolean detectedWaterState) {
+        return BetterMovingMovementPolicy.resolveSubmergedWaterState(
+                model, detectedWaterState,
+                isCurrentlySubmerged(entity, FluidTags.WATER) || isCurrentlySubmerged(entity, FluidTags.LAVA),
+                isInAir(entity));
     }
 
     public static boolean resolveLavaState(Entity entity, boolean detectedLavaState) {
-        return activeModel(entity) == null && detectedLavaState;
+        return BetterMovingMovementPolicy.resolveMovementState(
+                activeModel(entity), FluidMovementModel.LAVA, detectedLavaState);
     }
 
     public static double resolveFluidHeight(
@@ -73,12 +82,14 @@ public final class FluidMovementContext {
             return detectedHeight;
         }
         if (fluid.equals(FluidTags.WATER)) {
-            return model == FluidMovementModel.WATER
-                    ? Math.max(detectedWaterHeight, detectedLavaHeight)
-                    : 0.0;
+            return BetterMovingMovementPolicy.resolveFluidHeight(
+                    model, FluidMovementModel.WATER, detectedHeight,
+                    detectedWaterHeight, detectedLavaHeight, entity.getHeight());
         }
         if (fluid.equals(FluidTags.LAVA)) {
-            return 0.0;
+            return BetterMovingMovementPolicy.resolveFluidHeight(
+                    model, FluidMovementModel.LAVA, detectedHeight,
+                    detectedWaterHeight, detectedLavaHeight, entity.getHeight());
         }
         return detectedHeight;
     }
@@ -87,11 +98,33 @@ public final class FluidMovementContext {
         Deque<Entity> stack = MOVEMENT_STACK.get();
         if (stack.isEmpty()
                 || stack.peek() != entity
-                || !(entity instanceof ClientPlayerEntity)
-                || !BetterMovingConfigs.ignoreFluidPhysics()) {
+                || !(entity instanceof ClientPlayerEntity)) {
             return null;
         }
-        return BetterMovingConfigs.movementModel();
+        return movementModel(entity);
+    }
+
+    public static FluidMovementModel movementModel(Entity entity) {
+        if (!(entity instanceof ClientPlayerEntity) || !BetterMovingConfigs.ignoreFluidPhysics()) {
+            return null;
+        }
+        EntityFluidStateAccessor state = (EntityFluidStateAccessor) entity;
+        return BetterMovingMovementPolicy.resolveModel(
+                BetterMovingConfigs.ignoreFluidPhysics(),
+                entity instanceof ClientPlayerEntity,
+                BetterMovingConfigs.fluidMode(FluidMovementModel.AIR),
+                BetterMovingConfigs.fluidMode(FluidMovementModel.WATER),
+                BetterMovingConfigs.fluidMode(FluidMovementModel.LAVA),
+                state.bettermoving$isTouchingWaterRaw(),
+                !state.bettermoving$isFirstUpdate()
+                        && state.bettermoving$getFluidHeights().getDouble(FluidTags.LAVA) > 0.0);
+    }
+
+    private static boolean isInAir(Entity entity) {
+        EntityFluidStateAccessor state = (EntityFluidStateAccessor) entity;
+        return !state.bettermoving$isTouchingWaterRaw()
+                && (state.bettermoving$isFirstUpdate()
+                || state.bettermoving$getFluidHeights().getDouble(FluidTags.LAVA) <= 0.0);
     }
 
     private static boolean isCurrentlySubmerged(Entity entity, TagKey<Fluid> fluid) {

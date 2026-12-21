@@ -553,7 +553,7 @@ public final class PotionEffectsCompatProbe {
 
     private static void verifyLevitationFluidModes(ClientPlayerEntity player) {
         boolean originalFluidToggle = BetterMovingConfigs.ignoreFluidPhysics();
-        FluidMovementModel originalModel = BetterMovingConfigs.movementModel();
+        FluidMovementModel originalModel = BetterMovingConfigs.fluidMode(FluidMovementModel.WATER);
         Vec3d originalPosition = player.getPos();
         BlockPos center = player.getBlockPos().up(10);
         try {
@@ -567,17 +567,17 @@ public final class PotionEffectsCompatProbe {
             BetterMovingConfigs.IGNORE_FLUID_PHYSICS.setBooleanValue(false);
             check(!player.checkFallFlying(), "Ordinary water allowed Levitation Elytra activation");
             BetterMovingConfigs.IGNORE_FLUID_PHYSICS.setBooleanValue(true);
-            BetterMovingConfigs.MODEL.setOptionListValue(FluidMovementModel.AIR);
+            BetterMovingConfigs.WATER_FLUID_MODE.setOptionListValue(FluidMovementModel.AIR);
             check(player.checkFallFlying(), "Air rules did not allow Levitation Elytra activation in water");
             clearServerFlight(player);
             check(player.isFallFlying(), "Air rules did not preserve Levitation Elytra flight in water");
-            BetterMovingConfigs.MODEL.setOptionListValue(FluidMovementModel.WATER);
+            BetterMovingConfigs.WATER_FLUID_MODE.setOptionListValue(FluidMovementModel.WATER);
             check(!player.isFallFlying(), "Water rules did not stop local Levitation Elytra flight");
             check(!player.checkFallFlying(), "Water rules incorrectly allowed Levitation Elytra activation");
         } finally {
             player.stopFallFlying();
             BetterMovingConfigs.IGNORE_FLUID_PHYSICS.setBooleanValue(originalFluidToggle);
-            BetterMovingConfigs.MODEL.setOptionListValue(originalModel);
+            BetterMovingConfigs.WATER_FLUID_MODE.setOptionListValue(originalModel);
             player.setPosition(originalPosition);
             player.baseTick();
         }

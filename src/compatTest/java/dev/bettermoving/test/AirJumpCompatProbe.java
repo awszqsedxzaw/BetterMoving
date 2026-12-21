@@ -288,7 +288,8 @@ public final class AirJumpCompatProbe {
             }
             for (FluidMovementModel model : FluidMovementModel.values()) {
                 BetterMovingConfigs.IGNORE_FLUID_PHYSICS.setBooleanValue(true);
-                BetterMovingConfigs.MODEL.setOptionListValue(model);
+                (fluid == Blocks.WATER ? BetterMovingConfigs.WATER_FLUID_MODE
+                        : BetterMovingConfigs.LAVA_FLUID_MODE).setOptionListValue(model);
                 reset(player, floor, false);
                 player.input.jumping = true;
                 double y = player.getY();
@@ -297,7 +298,7 @@ public final class AirJumpCompatProbe {
                 if (model == FluidMovementModel.AIR) {
                     close("Air-rule fluid air jump", 0.42F, displacement);
                 } else {
-                    check(displacement < 0.1, "Air jump replaced water-rule swimming");
+                    check(displacement < 0.1, "Air jump replaced " + model + " swimming");
                 }
                 BetterMovingConfigs.IGNORE_FLUID_PHYSICS.setBooleanValue(false);
                 reset(player, floor, false);

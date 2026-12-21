@@ -64,7 +64,7 @@ public final class RiptideCompatProbe {
         boolean previousCustomCharge = BetterMovingConfigs.CUSTOM_RIPTIDE_CHARGE_TIME.getBooleanValue();
         int previousChargeTime = BetterMovingConfigs.RIPTIDE_CHARGE_TIME_TICKS.getIntegerValue();
         boolean previousFluidToggle = BetterMovingConfigs.ignoreFluidPhysics();
-        FluidMovementModel previousModel = BetterMovingConfigs.movementModel();
+        FluidMovementModel previousModel = BetterMovingConfigs.fluidMode(FluidMovementModel.WATER);
         GameMode previousGameMode = client.interactionManager.getCurrentGameMode();
         try {
             verifyConfiguration();
@@ -142,7 +142,7 @@ public final class RiptideCompatProbe {
             BetterMovingConfigs.CUSTOM_RIPTIDE_CHARGE_TIME.setBooleanValue(previousCustomCharge);
             BetterMovingConfigs.RIPTIDE_CHARGE_TIME_TICKS.setIntegerValue(previousChargeTime);
             BetterMovingConfigs.IGNORE_FLUID_PHYSICS.setBooleanValue(previousFluidToggle);
-            BetterMovingConfigs.MODEL.setOptionListValue(previousModel);
+            BetterMovingConfigs.WATER_FLUID_MODE.setOptionListValue(previousModel);
             client.interactionManager.setGameMode(previousGameMode);
             ClientRiptide.tick(client);
         }
@@ -426,14 +426,14 @@ public final class RiptideCompatProbe {
         check(player.isTouchingWater(), "Water probe must be in water");
         for (FluidMovementModel model : FluidMovementModel.values()) {
             BetterMovingConfigs.IGNORE_FLUID_PHYSICS.setBooleanValue(true);
-            BetterMovingConfigs.MODEL.setOptionListValue(model);
+            BetterMovingConfigs.WATER_FLUID_MODE.setOptionListValue(model);
             equipTrident(player, Hand.OFF_HAND, 2);
             startCharge(client, Hand.OFF_HAND);
             charge(player, 10);
             player.setOnGround(false);
             player.setVelocity(Vec3d.ZERO);
             client.interactionManager.stopUsingItem(player);
-            assertClose(2.25, player.getVelocity().z, "Riptide works in water with either fluid model");
+            assertClose(2.25, player.getVelocity().z, "Riptide works in water with every Fluid Mode");
             assertPackets(0, 0, 0, "Water simulation");
         }
         BetterMovingConfigs.IGNORE_FLUID_PHYSICS.setBooleanValue(false);
@@ -443,7 +443,7 @@ public final class RiptideCompatProbe {
         }
         player.baseTick();
         // Air rules also must not reintroduce the environmental restriction.
-        BetterMovingConfigs.MODEL.setOptionListValue(FluidMovementModel.AIR);
+        BetterMovingConfigs.WATER_FLUID_MODE.setOptionListValue(FluidMovementModel.AIR);
         equipTrident(player, Hand.MAIN_HAND, 1);
         BlockPos target = player.getBlockPos().down();
         client.world.setBlockState(target, Blocks.STONE.getDefaultState());

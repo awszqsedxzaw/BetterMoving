@@ -2,6 +2,7 @@ package dev.bettermoving.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.bettermoving.config.BetterMovingConfigs;
+import dev.bettermoving.config.FluidMovementModel;
 import dev.bettermoving.entity.ClientFireworkRocketManager;
 import dev.bettermoving.physics.BetterMovingMovementPolicy;
 import dev.bettermoving.physics.FluidMovementContext;
@@ -13,7 +14,6 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.math.Vec3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -92,7 +92,8 @@ public abstract class PlayerEntityMovementMixin {
                     value = "INVOKE",
                     target = "Lnet/minecraft/entity/player/PlayerEntity;isSwimming()Z"))
     private boolean bettermoving$resolveSwimmingMovement(boolean swimming) {
-        return bettermoving$resolveWaterMovementState(swimming, false);
+        FluidMovementModel model = FluidMovementContext.movementModel((PlayerEntity) (Object) this);
+        return swimming && (model == null || model == FluidMovementModel.WATER);
     }
 
     @ModifyExpressionValue(
@@ -101,9 +102,8 @@ public abstract class PlayerEntityMovementMixin {
                     value = "INVOKE",
                     target = "Lnet/minecraft/entity/player/PlayerEntity;isSubmergedIn(Lnet/minecraft/registry/tag/TagKey;)Z"))
     private boolean bettermoving$resolveSubmergedMovementStats(boolean submerged) {
-        return bettermoving$resolveWaterMovementState(
-                submerged,
-                ((PlayerEntity) (Object) this).isSubmergedIn(FluidTags.LAVA));
+        return FluidMovementContext.resolveSubmergedWaterMovementState(
+                (PlayerEntity) (Object) this, submerged);
     }
 
     @ModifyExpressionValue(
@@ -112,26 +112,10 @@ public abstract class PlayerEntityMovementMixin {
                     value = "INVOKE",
                     target = "Lnet/minecraft/entity/player/PlayerEntity;isTouchingWater()Z"))
     private boolean bettermoving$resolveTouchingWaterMovementStats(boolean touchingWater) {
-        return bettermoving$resolveTouchingWater(touchingWater);
-    }
-
-    @Unique
-    private boolean bettermoving$resolveTouchingWater(boolean touchingWater) {
-        return bettermoving$resolveWaterMovementState(
-                touchingWater,
-                ((PlayerEntity) (Object) this).isInLava());
-    }
-
-    @Unique
-    private boolean bettermoving$resolveWaterMovementState(
-            boolean detectedWaterState,
-            boolean detectedOtherFluidState) {
-        return BetterMovingMovementPolicy.resolveWaterMovementState(
-                BetterMovingConfigs.ignoreFluidPhysics(),
-                BetterMovingConfigs.movementModel(),
-                (Object) this instanceof ClientPlayerEntity,
-                detectedWaterState,
-                detectedOtherFluidState);
+        return BetterMovingMovementPolicy.resolveMovementState(
+                FluidMovementContext.movementModel((PlayerEntity) (Object) this),
+                FluidMovementModel.WATER,
+                touchingWater);
     }
 
     @WrapOperation(

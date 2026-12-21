@@ -129,7 +129,8 @@ public final class MovementCompatProbe {
     private static void verifyDirectLavaMovement(MinecraftClient client) {
         ClientPlayerEntity player = client.player;
         BetterMovingConfigs.IGNORE_FLUID_PHYSICS.setBooleanValue(true);
-        BetterMovingConfigs.MODEL.setOptionListValue(FluidMovementModel.WATER);
+        BetterMovingConfigs.WATER_FLUID_MODE.setOptionListValue(FluidMovementModel.WATER);
+        BetterMovingConfigs.LAVA_FLUID_MODE.setOptionListValue(FluidMovementModel.WATER);
 
         BlockPos center = player.getBlockPos().up(2);
         for (BlockPos pos : BlockPos.iterate(center.add(-2, -2, -2), center.add(2, 2, 2))) {
@@ -327,7 +328,7 @@ public final class MovementCompatProbe {
 
     private static void verifyScopedAirState(MinecraftClient client) {
         ClientPlayerEntity player = client.player;
-        BetterMovingConfigs.MODEL.setOptionListValue(FluidMovementModel.AIR);
+        BetterMovingConfigs.LAVA_FLUID_MODE.setOptionListValue(FluidMovementModel.AIR);
         BlockPos center = player.getBlockPos().add(64, 4, 0);
         for (BlockPos pos : BlockPos.iterate(center.add(-4, -2, -4), center.add(4, 2, 4))) {
             client.world.setBlockState(pos, Blocks.LAVA.getDefaultState(), Block.NOTIFY_ALL);

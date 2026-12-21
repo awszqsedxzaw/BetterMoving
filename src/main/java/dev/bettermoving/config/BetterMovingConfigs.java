@@ -63,12 +63,26 @@ public final class BetterMovingConfigs implements IConfigHandler {
                     false,
                     comment("riptideChargeTimeTicks"));
 
-    public static final ConfigOptionList MODEL =
+    public static final ConfigOptionList AIR_FLUID_MODE =
             new ConfigOptionList(
-                    "model",
+                    "airFluidMode",
                     FluidMovementModel.AIR,
-                    comment("model"),
-                    prettyName("model"));
+                    comment("airFluidMode"),
+                    prettyName("airFluidMode"));
+
+    public static final ConfigOptionList WATER_FLUID_MODE =
+            new ConfigOptionList(
+                    "waterFluidMode",
+                    FluidMovementModel.WATER,
+                    comment("waterFluidMode"),
+                    prettyName("waterFluidMode"));
+
+    public static final ConfigOptionList LAVA_FLUID_MODE =
+            new ConfigOptionList(
+                    "lavaFluidMode",
+                    FluidMovementModel.LAVA,
+                    comment("lavaFluidMode"),
+                    prettyName("lavaFluidMode"));
 
     public static final ConfigBooleanHotkeyed VIRTUAL_PLATFORM =
             new ConfigBooleanHotkeyed(
@@ -311,7 +325,9 @@ public final class BetterMovingConfigs implements IConfigHandler {
     public static final List<IConfigBase> OPTIONS = List.of(
             NO_FALL,
             IGNORE_FLUID_PHYSICS,
-            MODEL,
+            AIR_FLUID_MODE,
+            WATER_FLUID_MODE,
+            LAVA_FLUID_MODE,
             VIRTUAL_PLATFORM,
             VOID_PROTECTION_PLATFORM,
             BOAT_NOCLIP,
@@ -378,7 +394,9 @@ public final class BetterMovingConfigs implements IConfigHandler {
             RESET_MOMENTUM,
             NO_FALL,
             IGNORE_FLUID_PHYSICS,
-            MODEL,
+            AIR_FLUID_MODE,
+            WATER_FLUID_MODE,
+            LAVA_FLUID_MODE,
             VIRTUAL_PLATFORM,
             VOID_PROTECTION_PLATFORM,
             BOAT_NOCLIP,
@@ -432,8 +450,13 @@ public final class BetterMovingConfigs implements IConfigHandler {
         return IGNORE_FLUID_PHYSICS.getBooleanValue();
     }
 
-    public static FluidMovementModel movementModel() {
-        return (FluidMovementModel) MODEL.getOptionListValue();
+    public static FluidMovementModel fluidMode(FluidMovementModel environment) {
+        ConfigOptionList option = switch (environment) {
+            case AIR -> AIR_FLUID_MODE;
+            case WATER -> WATER_FLUID_MODE;
+            case LAVA -> LAVA_FLUID_MODE;
+        };
+        return (FluidMovementModel) option.getOptionListValue();
     }
 
     public static boolean simulatePotionEffects() {
@@ -454,9 +477,11 @@ public final class BetterMovingConfigs implements IConfigHandler {
         JsonElement root = JsonUtils.parseJsonFile(configFile);
         if (root != null && root.isJsonObject()) {
             JsonObject object = root.getAsJsonObject();
+            boolean migrated = object.has("options") && object.get("options").isJsonObject()
+                    && FluidMovementConfigMigration.migrate(object.getAsJsonObject("options"));
             ConfigUtils.readConfigBase(object, "options", OPTIONS);
             ConfigUtils.readHotkeys(object, "hotkeys", STANDALONE_HOTKEYS);
-            if (configFile == LEGACY_CONFIG_FILE) {
+            if (migrated || configFile == LEGACY_CONFIG_FILE) {
                 save();
             }
         }

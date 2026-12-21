@@ -19,6 +19,7 @@
     "ClientPlayerHungerMixin",
     "ClientPlayerSprintMixin",
     "EntityFluidPhysicsMixin",
+    "EntityFluidStateAccessor",
     "EntityVirtualPlatformMixin",
     "LivingEntityMovementEffectsMixin",
     "LivingEntitySlipperinessMixin",

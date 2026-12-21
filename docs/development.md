@@ -55,6 +55,15 @@ MaLiLib 开关或热键
 
 NoFall 只修改移动包中的着地字段，不全局覆盖 `isOnGround()`，这样不会改变跳跃、摩擦、挖掘等本地逻辑。
 
+## Fluid Mode 调用链
+
+`BetterMovingConfigs` 保存 `airFluidMode`、`waterFluidMode` 和 `lavaFluidMode`。
+`FluidMovementConfigMigration` 将旧 `model` 迁移到水和岩浆设置，保留已有的新字段。
+`EntityFluidStateAccessor` 读取原始接触状态，`FluidMovementContext` 根据真实环境选择一次模式，
+在本地移动调用期间映射水、岩浆、浸没状态和流体高度，避免映射后的状态再次参与模式选择。
+`BetterMovingMovementPolicy` 提供无需启动游戏即可测试的模式选择、推力、下落和激流规则。
+`EntityFluidPhysicsMixin` 调整流体推力和下落处理，真实的呼吸、伤害与世界流体保持原样。
+
 ## 减少饥饿调用链
 
 ```text

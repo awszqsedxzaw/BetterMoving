@@ -8,73 +8,81 @@ public final class BetterMovingMovementPolicy {
     private BetterMovingMovementPolicy() {
     }
 
-    public static boolean resolveWaterMovementState(
+    public static FluidMovementModel resolveModel(
             boolean enabled,
-            FluidMovementModel model,
             boolean localPlayer,
-            boolean detectedWaterState,
-            boolean detectedOtherFluidState) {
-        if (!isActive(enabled, localPlayer)) {
-            return detectedWaterState;
+            FluidMovementModel airMode,
+            FluidMovementModel waterMode,
+            FluidMovementModel lavaMode,
+            boolean touchingWater,
+            boolean touchingLava) {
+        if (!enabled || !localPlayer) {
+            return null;
         }
-        return model == FluidMovementModel.WATER
-                && (detectedWaterState || detectedOtherFluidState);
+        return touchingWater ? waterMode : touchingLava ? lavaMode : airMode;
     }
 
-    public static boolean shouldApplyWaterMovement(
-            boolean enabled,
+    public static boolean resolveMovementState(
+            FluidMovementModel model, FluidMovementModel fluid, boolean detectedState) {
+        return model == null ? detectedState : model == fluid;
+    }
+
+    public static double resolveFluidHeight(
             FluidMovementModel model,
-            boolean localPlayer) {
-        return !isActive(enabled, localPlayer) || model == FluidMovementModel.WATER;
+            FluidMovementModel fluid,
+            double detectedHeight,
+            double waterHeight,
+            double lavaHeight,
+            double entityHeight) {
+        if (model == null) {
+            return detectedHeight;
+        }
+        if (model != fluid) {
+            return 0.0;
+        }
+        double height = Math.max(waterHeight, lavaHeight);
+        return height > 0.0 ? height : entityHeight;
     }
 
-    public static boolean shouldApplyBubbleColumnMovement(
-            boolean enabled,
-            boolean localPlayer) {
-        return !isActive(enabled, localPlayer);
-    }
-
-    public static double resolveLavaCurrentSpeed(
-            boolean enabled,
+    public static boolean resolveSubmergedWaterState(
             FluidMovementModel model,
-            boolean localPlayer,
-            double vanillaSpeed) {
-        return isActive(enabled, localPlayer) && model == FluidMovementModel.WATER
-                ? WATER_CURRENT_SPEED
-                : vanillaSpeed;
+            boolean detectedState,
+            boolean submergedInEitherFluid,
+            boolean inAir) {
+        return model == null ? detectedState
+                : model == FluidMovementModel.WATER && (submergedInEitherFluid || inAir);
     }
 
-    public static boolean shouldResetLavaFallDistanceAsWater(
-            boolean enabled,
-            FluidMovementModel model,
-            boolean localPlayer) {
-        return isActive(enabled, localPlayer) && model == FluidMovementModel.WATER;
+    public static boolean shouldResetFallDistance(FluidMovementModel model) {
+        return model == FluidMovementModel.WATER;
     }
 
-    public static float resolveLavaFallDistanceMultiplier(
-            boolean enabled,
-            FluidMovementModel model,
-            boolean localPlayer,
-            float vanillaMultiplier) {
-        return isActive(enabled, localPlayer) ? 1.0f : vanillaMultiplier;
+    public static boolean shouldApplyBubbleColumnMovement(FluidMovementModel model) {
+        return model == null;
+    }
+
+    public static double resolveCurrentSpeed(
+            FluidMovementModel model, double vanillaSpeed, boolean ultrawarm) {
+        if (model == null) {
+            return vanillaSpeed;
+        }
+        return switch (model) {
+            case AIR -> 0.0;
+            case WATER -> WATER_CURRENT_SPEED;
+            case LAVA -> ultrawarm ? 0.007 : 0.0023333333333333335;
+        };
+    }
+
+    public static float resolveFallDistanceMultiplier(
+            FluidMovementModel model, float vanillaMultiplier) {
+        if (model == null) {
+            return vanillaMultiplier;
+        }
+        return model == FluidMovementModel.LAVA ? 0.5f : 1.0f;
     }
 
     public static boolean resolveRiptideEnvironment(
-            boolean enabled,
-            FluidMovementModel model,
-            boolean localPlayer,
-            boolean touchingWaterOrRain,
-            boolean rainingAtPlayer,
-            boolean touchingOtherFluid) {
-        if (!isActive(enabled, localPlayer)) {
-            return touchingWaterOrRain;
-        }
-        return model == FluidMovementModel.WATER
-                ? touchingWaterOrRain || touchingOtherFluid
-                : rainingAtPlayer;
-    }
-
-    private static boolean isActive(boolean enabled, boolean localPlayer) {
-        return enabled && localPlayer;
+            FluidMovementModel model, boolean touchingWaterOrRain, boolean rainingAtPlayer) {
+        return model == null ? touchingWaterOrRain : model == FluidMovementModel.WATER || rainingAtPlayer;
     }
 }

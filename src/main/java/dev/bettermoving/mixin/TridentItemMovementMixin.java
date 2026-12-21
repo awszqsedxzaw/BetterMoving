@@ -4,9 +4,9 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.bettermoving.config.BetterMovingConfigs;
 import dev.bettermoving.physics.BetterMovingMovementPolicy;
+import dev.bettermoving.physics.FluidMovementContext;
 import dev.bettermoving.physics.ClientRiptide;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -50,12 +50,9 @@ public abstract class TridentItemMovementMixin {
                         player.getBoundingBox().maxY,
                         pos.getZ()));
         return BetterMovingMovementPolicy.resolveRiptideEnvironment(
-                BetterMovingConfigs.ignoreFluidPhysics(),
-                BetterMovingConfigs.movementModel(),
-                player instanceof ClientPlayerEntity,
+                FluidMovementContext.movementModel(player),
                 original.call(player),
-                rainingAtPlayer,
-                player.isInLava());
+                rainingAtPlayer);
     }
 
     @WrapOperation(

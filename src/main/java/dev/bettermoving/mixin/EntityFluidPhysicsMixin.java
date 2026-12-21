@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.bettermoving.config.BetterMovingConfigs;
+import dev.bettermoving.config.FluidMovementModel;
 import dev.bettermoving.physics.BetterMovingMovementPolicy;
 import dev.bettermoving.physics.FluidMovementContext;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
@@ -14,13 +15,12 @@ import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.registry.tag.TagKey;
-import net.minecraft.util.math.Vec3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = Entity.class, priority = 2100)
@@ -31,16 +31,12 @@ public abstract class EntityFluidPhysicsMixin {
     @Shadow
     protected Object2DoubleMap<TagKey<Fluid>> fluidHeight;
 
-    @Shadow
-    public abstract Vec3d getVelocity();
-
     @ModifyReturnValue(method = "isTouchingWater", at = @At("RETURN"))
     private boolean bettermoving$resolveTouchingWaterState(boolean detectedWaterState) {
         Entity entity = (Entity) (Object) this;
         return FluidMovementContext.resolveWaterState(
                 entity,
-                detectedWaterState,
-                bettermoving$isTouchingLavaRaw());
+                detectedWaterState);
     }
 
     @ModifyReturnValue(method = "isSubmergedInWater", at = @At("RETURN"))
@@ -68,28 +64,26 @@ public abstract class EntityFluidPhysicsMixin {
                 this.fluidHeight.getDouble(FluidTags.LAVA));
     }
 
-    @ModifyArg(
+    @ModifyVariable(
             method = "updateMovementInFluid",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/entity/Entity;setVelocity(Lnet/minecraft/util/math/Vec3d;)V"),
-            index = 0)
-    private Vec3d bettermoving$ignoreFluidCurrent(Vec3d velocity) {
-        return bettermoving$shouldApplyWaterMovement() ? velocity : this.getVelocity();
-    }
-
-    @ModifyArg(
-            method = "updateWaterState",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/entity/Entity;updateMovementInFluid(Lnet/minecraft/registry/tag/TagKey;D)Z"),
-            index = 1)
-    private double bettermoving$useWaterCurrentSpeedInLava(double vanillaSpeed) {
-        return BetterMovingMovementPolicy.resolveLavaCurrentSpeed(
-                BetterMovingConfigs.ignoreFluidPhysics(),
-                BetterMovingConfigs.movementModel(),
-                bettermoving$isLocalPlayer(),
-                vanillaSpeed);
+            at = @At("HEAD"),
+            argsOnly = true,
+            ordinal = 0)
+    private double bettermoving$resolveFluidCurrentSpeed(
+            double vanillaSpeed, TagKey<Fluid> fluid, double originalSpeed) {
+        if (!bettermoving$isLocalPlayer() || !BetterMovingConfigs.ignoreFluidPhysics()) {
+            return vanillaSpeed;
+        }
+        FluidMovementModel environment = fluid.equals(FluidTags.WATER) ? FluidMovementModel.WATER
+                : fluid.equals(FluidTags.LAVA) ? FluidMovementModel.LAVA : null;
+        if (environment == FluidMovementModel.LAVA
+                && ((EntityFluidStateAccessor) this).bettermoving$isTouchingWaterRaw()) {
+            environment = FluidMovementModel.WATER;
+        }
+        return environment == null ? vanillaSpeed : BetterMovingMovementPolicy.resolveCurrentSpeed(
+                BetterMovingConfigs.fluidMode(environment),
+                vanillaSpeed,
+                ((Entity) (Object) this).getWorld().getDimension().ultrawarm());
     }
 
     @ModifyExpressionValue(
@@ -112,8 +106,7 @@ public abstract class EntityFluidPhysicsMixin {
             Operation<Boolean> original) {
         return FluidMovementContext.resolveWaterState(
                 (Entity) (Object) this,
-                original.call(fluidState, fluid),
-                fluidState.isIn(FluidTags.LAVA));
+                original.call(fluidState, fluid));
     }
 
     @WrapOperation(
@@ -124,8 +117,13 @@ public abstract class EntityFluidPhysicsMixin {
     private void bettermoving$preserveFallDistanceInWater(
             Entity entity,
             Operation<Void> original) {
-        if (bettermoving$shouldApplyWaterMovement()) {
+        // checkWaterState sets touchingWater only after this onLanding call.
+        FluidMovementModel model = bettermoving$isLocalPlayer() && BetterMovingConfigs.ignoreFluidPhysics()
+                ? BetterMovingConfigs.fluidMode(FluidMovementModel.WATER) : null;
+        if (model == null || model == FluidMovementModel.WATER) {
             original.call(entity);
+        } else if (model == FluidMovementModel.LAVA) {
+            entity.fallDistance *= 0.5f;
         }
     }
 
@@ -133,17 +131,30 @@ public abstract class EntityFluidPhysicsMixin {
             method = "baseTick",
             at = @At(value = "CONSTANT", args = "floatValue=0.5"))
     private float bettermoving$resolveFallDistanceInLava(float vanillaMultiplier) {
-        if (BetterMovingMovementPolicy.shouldResetLavaFallDistanceAsWater(
-                BetterMovingConfigs.ignoreFluidPhysics(),
-                BetterMovingConfigs.movementModel(),
-                bettermoving$isLocalPlayer())) {
+        FluidMovementModel model = FluidMovementContext.movementModel((Entity) (Object) this);
+        if (model != null && ((EntityFluidStateAccessor) this).bettermoving$isTouchingWaterRaw()) {
+            // Water's fall handling already ran, including at water/lava boundaries.
+            return 1.0f;
+        }
+        if (BetterMovingMovementPolicy.shouldResetFallDistance(model)) {
             ((Entity) (Object) this).onLanding();
         }
-        return BetterMovingMovementPolicy.resolveLavaFallDistanceMultiplier(
-                BetterMovingConfigs.ignoreFluidPhysics(),
-                BetterMovingConfigs.movementModel(),
-                bettermoving$isLocalPlayer(),
-                vanillaMultiplier);
+        return BetterMovingMovementPolicy.resolveFallDistanceMultiplier(model, vanillaMultiplier);
+    }
+
+    @Inject(method = "baseTick", at = @At("RETURN"))
+    private void bettermoving$resolveAirFallDistance(CallbackInfo ci) {
+        Entity entity = (Entity) (Object) this;
+        EntityFluidStateAccessor state = (EntityFluidStateAccessor) this;
+        if (state.bettermoving$isTouchingWaterRaw() || bettermoving$isTouchingLavaRaw()) {
+            return;
+        }
+        FluidMovementModel model = FluidMovementContext.movementModel(entity);
+        if (BetterMovingMovementPolicy.shouldResetFallDistance(model)) {
+            entity.onLanding();
+        } else if (model == FluidMovementModel.LAVA) {
+            entity.fallDistance *= 0.5f;
+        }
     }
 
     @Inject(
@@ -152,26 +163,16 @@ public abstract class EntityFluidPhysicsMixin {
             cancellable = true)
     private void bettermoving$resolveBubbleColumnMovement(boolean drag, CallbackInfo ci) {
         if (!BetterMovingMovementPolicy.shouldApplyBubbleColumnMovement(
-                BetterMovingConfigs.ignoreFluidPhysics(),
-                bettermoving$isLocalPlayer())) {
+                FluidMovementContext.movementModel((Entity) (Object) this))) {
             ci.cancel();
         }
-    }
-
-    @Unique
-    private boolean bettermoving$shouldApplyWaterMovement() {
-        return BetterMovingMovementPolicy.shouldApplyWaterMovement(
-                BetterMovingConfigs.ignoreFluidPhysics(),
-                BetterMovingConfigs.movementModel(),
-                bettermoving$isLocalPlayer());
     }
 
     @Unique
     private boolean bettermoving$resolveTouchingWater(boolean detectedWaterState) {
         return FluidMovementContext.resolveWaterState(
                 (Entity) (Object) this,
-                detectedWaterState,
-                bettermoving$isTouchingLavaRaw());
+                detectedWaterState);
     }
 
     @Unique
