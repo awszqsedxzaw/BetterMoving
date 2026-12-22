@@ -20,6 +20,7 @@ public final class CompatTestClient implements ClientModInitializer {
                     || Boolean.getBoolean("bettermoving.noMovementInertiaCompatTest")
                     || Boolean.getBoolean("bettermoving.potionEffectsCompatTest")
                     || Boolean.getBoolean("bettermoving.airJumpCompatTest")
+                    || Boolean.getBoolean("bettermoving.noGravityCompatTest")
                     || Boolean.getBoolean("bettermoving.elytraFireworksCompatTest")
                     || Boolean.getBoolean("bettermoving.riptideCompatTest")
                     || Boolean.getBoolean("bettermoving.momentumCompatTest")

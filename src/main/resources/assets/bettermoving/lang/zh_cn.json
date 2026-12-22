@@ -39,6 +39,8 @@
   "bettermoving.config.comment.instantMovementAcceleration": "开始移动的首个 tick 即达到普通地面或空中的稳定速度，并保留移动速度和方块滑溜度影响。不影响创造飞行和鞘翅滑翔。",
   "bettermoving.config.name.continuousAirJumping": "连续空中跳跃",
   "bettermoving.config.comment.continuousAirJumping": "百段跳",
+  "bettermoving.config.name.noGravity": "取消重力",
+  "bettermoving.config.comment.noGravity": "生存模式在空中时暂停本地重力。空格和 Shift 提供类似创造飞行的垂直移动。流体移动、骑乘、鞘翅滑翔和创造飞行保持原有行为。",
   "bettermoving.config.name.simulateRiptideAnywhere": "随处模拟激流",
   "bettermoving.config.comment.simulateRiptideAnywhere": "可以在任何地方使用激流三叉戟",
   "bettermoving.config.name.customRiptideChargeTime": "自定义激流蓄力时长",

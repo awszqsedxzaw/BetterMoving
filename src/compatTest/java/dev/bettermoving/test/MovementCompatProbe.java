@@ -83,6 +83,9 @@ public final class MovementCompatProbe {
             if (Boolean.getBoolean("bettermoving.airJumpCompatTest")) {
                 AirJumpCompatProbe.verify(client);
             }
+            if (Boolean.getBoolean("bettermoving.noGravityCompatTest")) {
+                NoGravityCompatProbe.verify(client);
+            }
             if (Boolean.getBoolean("bettermoving.momentumCompatTest")) {
                 MomentumResetCompatProbe.verify(client);
             }

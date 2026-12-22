@@ -213,6 +213,14 @@ public final class BetterMovingConfigs implements IConfigHandler {
                     comment("continuousAirJumping"),
                     prettyName("continuousAirJumping"));
 
+    public static final ConfigBooleanHotkeyed NO_GRAVITY =
+            new ConfigBooleanHotkeyed(
+                    "noGravity",
+                    false,
+                    "",
+                    comment("noGravity"),
+                    prettyName("noGravity"));
+
     public static final ConfigBooleanHotkeyed SIMULATE_POTION_EFFECTS =
             new ConfigBooleanHotkeyed(
                     "simulatePotionEffects",
@@ -382,6 +390,7 @@ public final class BetterMovingConfigs implements IConfigHandler {
             NO_MOVEMENT_INERTIA,
             INSTANT_MOVEMENT_ACCELERATION,
             CONTINUOUS_AIR_JUMPING,
+            NO_GRAVITY,
             SIMULATE_RIPTIDE_ANYWHERE,
             CUSTOM_RIPTIDE_CHARGE_TIME,
             RIPTIDE_CHARGE_TIME_TICKS,
@@ -422,6 +431,7 @@ public final class BetterMovingConfigs implements IConfigHandler {
             NO_MOVEMENT_INERTIA,
             INSTANT_MOVEMENT_ACCELERATION,
             CONTINUOUS_AIR_JUMPING,
+            NO_GRAVITY,
             SIMULATE_RIPTIDE_ANYWHERE,
             CUSTOM_RIPTIDE_CHARGE_TIME,
             SIMULATE_POTION_EFFECTS,
@@ -460,6 +470,7 @@ public final class BetterMovingConfigs implements IConfigHandler {
             NO_MOVEMENT_INERTIA,
             INSTANT_MOVEMENT_ACCELERATION,
             CONTINUOUS_AIR_JUMPING,
+            NO_GRAVITY,
             SIMULATE_RIPTIDE_ANYWHERE,
             CUSTOM_RIPTIDE_CHARGE_TIME,
             SIMULATE_POTION_EFFECTS,

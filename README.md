@@ -1,7 +1,7 @@
 # BetterMoving
 
 BetterMoving 是 Minecraft 1.20.1 Fabric 客户端模组，使用 MaLiLib 提供配置界面、功能开关与自定义热键。
-它提供本地移动规则、NoFall、虚拟平台、船只控制、空中跳跃、移动类药水模拟、激流和鞘翅烟花控制。
+它提供本地移动规则、NoFall、取消重力、虚拟平台、船只控制、空中跳跃、移动类药水模拟、激流和鞘翅烟花控制。
 开启“忽略流体物理”后，空气、水和岩浆可分别配置 Fluid Mode，每项均可选择 air、water 或 lava。
 
 当前版本为 **1.15.1**。本项目只修改 BetterMoving，不修改 Minecraft 源码。

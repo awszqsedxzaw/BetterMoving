@@ -87,6 +87,9 @@ if (project.hasProperty('bettermovingCompatTest')) {
         if (project.hasProperty('bettermovingAirJumpCompatTest')) {
             jvmArgs '-Dbettermoving.airJumpCompatTest=true'
         }
+        if (project.hasProperty('bettermovingNoGravityCompatTest')) {
+            jvmArgs '-Dbettermoving.noGravityCompatTest=true'
+        }
         if (project.hasProperty('bettermovingElytraFireworksCompatTest')) {
             jvmArgs '-Dbettermoving.elytraFireworksCompatTest=true'
         }

@@ -39,6 +39,8 @@
   "bettermoving.config.comment.instantMovementAcceleration": "Reach the normal ground or air terminal speed on the first movement tick. Respects movement speed and block slipperiness. Creative flight and Elytra flight are unaffected.",
   "bettermoving.config.name.continuousAirJumping": "Continuous air jumping",
   "bettermoving.config.comment.continuousAirJumping": "Repeated midair jumps.",
+  "bettermoving.config.name.noGravity": "No gravity",
+  "bettermoving.config.comment.noGravity": "In survival mode, suspend local gravity while airborne. Space and Shift provide creative-style vertical flight input. Fluid movement, riding, Elytra flight, and creative flight keep their normal behavior.",
   "bettermoving.config.name.simulateRiptideAnywhere": "Simulate Riptide anywhere",
   "bettermoving.config.comment.simulateRiptideAnywhere": "Use Riptide-enchanted tridents anywhere.",
   "bettermoving.config.name.customRiptideChargeTime": "Custom Riptide charge time",

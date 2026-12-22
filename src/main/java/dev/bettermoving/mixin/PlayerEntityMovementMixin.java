@@ -8,6 +8,7 @@ import dev.bettermoving.physics.BetterMovingMovementPolicy;
 import dev.bettermoving.physics.FluidMovementContext;
 import dev.bettermoving.physics.LevitationElytraFlight;
 import dev.bettermoving.physics.MovementInertiaPolicy;
+import dev.bettermoving.physics.NoGravityFlightPolicy;
 import dev.bettermoving.physics.PotionEffectPolicy;
 import dev.bettermoving.physics.ClientRiptide;
 import net.minecraft.client.MinecraftClient;
@@ -72,6 +73,29 @@ public abstract class PlayerEntityMovementMixin {
         }
         Vec3d velocity = player.getVelocity();
         player.setVelocity(0.0, velocity.y, 0.0);
+    }
+
+    @Inject(method = "travel", at = @At("HEAD"))
+    private void bettermoving$applyNoGravityVerticalInput(Vec3d movementInput, CallbackInfo ci) {
+        PlayerEntity player = (PlayerEntity) (Object) this;
+        if (!(player instanceof ClientPlayerEntity clientPlayer)
+                || MinecraftClient.getInstance().player != player
+                || !BetterMovingConfigs.NO_GRAVITY.getBooleanValue()
+                || !player.hasNoGravity()
+                || player.isOnGround()
+                || player.isTouchingWater()
+                || player.isInLava()
+                || player.hasVehicle()
+                || player.getAbilities().flying
+                || player.isFallFlying()) {
+            return;
+        }
+
+        double verticalInput = NoGravityFlightPolicy.verticalInput(
+                clientPlayer.input.jumping,
+                clientPlayer.input.sneaking,
+                player.getAbilities().getFlySpeed());
+        player.setVelocity(player.getVelocity().x, verticalInput, player.getVelocity().z);
     }
 
     @Inject(method = "travel", at = @At("HEAD"))

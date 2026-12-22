@@ -55,6 +55,19 @@ MaLiLib 开关或热键
 
 NoFall 只修改移动包中的着地字段，不全局覆盖 `isOnGround()`，这样不会改变跳跃、摩擦、挖掘等本地逻辑。
 
+## 取消重力调用链
+
+```text
+MaLiLib 开关或热键
+  -> BetterMovingConfigs.NO_GRAVITY
+  -> ClientPlayerMovementMixin.tickMovement
+  -> NoGravityFlightPolicy
+  -> ClientPlayerEntity.setNoGravity(true)
+  -> 空格或 Shift 的垂直输入
+```
+
+该功能只接管生存模式本地玩家在空气中的离地移动。落地、关闭选项、进入流体、骑乘、鞘翅滑翔或切换游戏模式后恢复之前的 `noGravity` 状态。
+
 ## Fluid Mode 调用链
 
 `BetterMovingConfigs` 保存 `airFluidMode`、`waterFluidMode` 和 `lavaFluidMode`。
