@@ -77,6 +77,17 @@ MaLiLib 开关或热键
 
 该功能只修改远程连接的客户端上报。它不修改 `HungerManager`，也不向集成服务器注入代码。
 
+## 虚拟平台高度
+
+`BetterMovingConfigs.VIRTUAL_PLATFORM_HEIGHT` 是平台碰撞和界面共同使用的高度值。
+`VirtualPlatform.tick()` 在启用或绑定新玩家、世界时，取脚底高度写入配置；本地驾驶船只时取船底。
+`VirtualPlatform.shiftHeight()` 在平台已启用且玩家、世界存在时调整高度，不改变实体位置。
+上下移动热键由 `BetterMovingKeybindProvider` 注册，绑定保存在 `hotkeys` 中。
+
+`WidgetBetterMovingConfigOption` 为上下移动行增加箭头，并同步高度数值框。
+渲染及应用待修改内容前都检查外部高度变化，避免旧文本在滚动或关闭界面时覆盖新高度。
+普通文本编辑沿用 MaLiLib 的 Enter、失焦和关闭时应用规则，非有限高度会被拒绝。
+
 ## 添加功能
 
 1. 在 `BetterMovingConfigs` 添加配置。

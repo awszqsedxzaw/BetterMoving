@@ -1,6 +1,7 @@
 package dev.bettermoving.config;
 
 import dev.bettermoving.gui.BetterMovingConfigScreen;
+import dev.bettermoving.physics.VirtualPlatform;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.hotkeys.IKeybindManager;
 import fi.dy.masa.malilib.hotkeys.IKeybindProvider;
@@ -26,6 +27,10 @@ public final class BetterMovingKeybindProvider implements IKeybindProvider {
     }
 
     public void installCallbacks() {
+        BetterMovingConfigs.VIRTUAL_PLATFORM_UP.getKeybind().setCallback(
+                (action, keybind) -> action == KeyAction.PRESS && VirtualPlatform.shiftHeight(1.0));
+        BetterMovingConfigs.VIRTUAL_PLATFORM_DOWN.getKeybind().setCallback(
+                (action, keybind) -> action == KeyAction.PRESS && VirtualPlatform.shiftHeight(-1.0));
         BetterMovingConfigs.RESET_MOMENTUM.getKeybind().setCallback((action, keybind) -> {
             ClientPlayerEntity player = MinecraftClient.getInstance().player;
             if (action != KeyAction.PRESS || player == null) {

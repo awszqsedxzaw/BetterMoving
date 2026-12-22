@@ -92,6 +92,30 @@ public final class BetterMovingConfigs implements IConfigHandler {
                     comment("virtualPlatform"),
                     prettyName("virtualPlatform"));
 
+    public static final ConfigDouble VIRTUAL_PLATFORM_HEIGHT =
+            new ConfigDouble(
+                    "virtualPlatformHeight",
+                    0.0,
+                    -Double.MAX_VALUE,
+                    Double.MAX_VALUE,
+                    false,
+                    comment("virtualPlatformHeight")) {
+                @Override
+                protected double getClampedValue(double value) {
+                    return Double.isFinite(value) ? super.getClampedValue(value) : getDoubleValue();
+                }
+            };
+
+    public static final ConfigHotkey VIRTUAL_PLATFORM_UP =
+            new ConfigHotkey(
+                    "virtualPlatformUp", "", KeybindSettings.DEFAULT,
+                    comment("virtualPlatformUp"), prettyName("virtualPlatformUp"));
+
+    public static final ConfigHotkey VIRTUAL_PLATFORM_DOWN =
+            new ConfigHotkey(
+                    "virtualPlatformDown", "", KeybindSettings.DEFAULT,
+                    comment("virtualPlatformDown"), prettyName("virtualPlatformDown"));
+
     public static final ConfigBooleanHotkeyed VOID_PROTECTION_PLATFORM =
             new ConfigBooleanHotkeyed(
                     "voidProtectionPlatform",
@@ -337,6 +361,7 @@ public final class BetterMovingConfigs implements IConfigHandler {
             WATER_FLUID_MODE,
             LAVA_FLUID_MODE,
             VIRTUAL_PLATFORM,
+            VIRTUAL_PLATFORM_HEIGHT,
             VOID_PROTECTION_PLATFORM,
             BOAT_NOCLIP,
             BOAT_CAMERA_STEERING,
@@ -369,11 +394,14 @@ public final class BetterMovingConfigs implements IConfigHandler {
             ELYTRA_FIREWORK_LIFETIME_FLIGHT_1,
             ELYTRA_FIREWORK_LIFETIME_FLIGHT_2,
             ELYTRA_FIREWORK_LIFETIME_FLIGHT_3);
-    public static final List<ConfigHotkey> STANDALONE_HOTKEYS = List.of(OPEN_CONFIG_GUI, RESET_MOMENTUM);
+    public static final List<ConfigHotkey> STANDALONE_HOTKEYS = List.of(
+            OPEN_CONFIG_GUI, RESET_MOMENTUM, VIRTUAL_PLATFORM_UP, VIRTUAL_PLATFORM_DOWN);
     public static final List<IHotkey> ALL_HOTKEYS = List.of(
             NO_FALL,
             IGNORE_FLUID_PHYSICS,
             VIRTUAL_PLATFORM,
+            VIRTUAL_PLATFORM_UP,
+            VIRTUAL_PLATFORM_DOWN,
             VOID_PROTECTION_PLATFORM,
             BOAT_NOCLIP,
             BOAT_CAMERA_STEERING,
@@ -408,6 +436,9 @@ public final class BetterMovingConfigs implements IConfigHandler {
             WATER_FLUID_MODE,
             LAVA_FLUID_MODE,
             VIRTUAL_PLATFORM,
+            VIRTUAL_PLATFORM_HEIGHT,
+            VIRTUAL_PLATFORM_UP,
+            VIRTUAL_PLATFORM_DOWN,
             VOID_PROTECTION_PLATFORM,
             BOAT_NOCLIP,
             BOAT_CAMERA_STEERING,

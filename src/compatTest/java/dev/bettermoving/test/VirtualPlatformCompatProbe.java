@@ -4,14 +4,28 @@ import com.google.gson.JsonObject;
 import dev.bettermoving.BetterMovingClient;
 import dev.bettermoving.config.BetterMovingConfigs;
 import dev.bettermoving.config.FluidMovementModel;
+import dev.bettermoving.gui.BetterMovingConfigScreen;
 import dev.bettermoving.physics.VirtualPlatform;
 import dev.bettermoving.physics.VoidProtectionPlatform;
 import fi.dy.masa.malilib.config.ConfigUtils;
+import fi.dy.masa.malilib.gui.GuiListBase;
+import fi.dy.masa.malilib.gui.GuiTextFieldGeneric;
+import fi.dy.masa.malilib.gui.button.ButtonBase;
+import fi.dy.masa.malilib.gui.widgets.WidgetConfigOption;
+import fi.dy.masa.malilib.gui.widgets.WidgetConfigOptionBase;
+import fi.dy.masa.malilib.gui.widgets.WidgetContainer;
+import fi.dy.masa.malilib.gui.widgets.WidgetListBase;
+import fi.dy.masa.malilib.gui.widgets.WidgetListConfigOptions;
+import fi.dy.masa.malilib.gui.wrappers.TextFieldWrapper;
+import fi.dy.masa.malilib.hotkeys.KeyAction;
+import fi.dy.masa.malilib.hotkeys.KeybindMulti;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.OtherClientPlayerEntity;
 import net.minecraft.entity.EntityPose;
@@ -23,6 +37,7 @@ import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
+import org.lwjgl.glfw.GLFW;
 
 public final class VirtualPlatformCompatProbe {
     private static final double TOLERANCE = 1.0E-6;
@@ -42,6 +57,7 @@ public final class VirtualPlatformCompatProbe {
             verifyConfiguration();
             clearArea(client, floor);
             verifyFixedHeightAndIsolation(client, floor);
+            verifyHeightControls(client, floor);
             verifyBoatSupport(client, floor);
             verifyMiningIgnoresVirtualPlatform(client, floor);
             verifyVoidProtectionPlatform(client, floor);
@@ -91,6 +107,26 @@ public final class VirtualPlatformCompatProbe {
         BetterMovingConfigs.VIRTUAL_PLATFORM.setBooleanValue(false);
         BetterMovingConfigs.VIRTUAL_PLATFORM.getKeybind().setValueFromString("");
 
+        check(BetterMovingConfigs.GUI_OPTIONS.contains(BetterMovingConfigs.VIRTUAL_PLATFORM_HEIGHT)
+                        && BetterMovingConfigs.OPTIONS.contains(BetterMovingConfigs.VIRTUAL_PLATFORM_HEIGHT),
+                "Missing height configuration");
+        for (var action : List.of(
+                BetterMovingConfigs.VIRTUAL_PLATFORM_UP, BetterMovingConfigs.VIRTUAL_PLATFORM_DOWN)) {
+            check(BetterMovingConfigs.GUI_OPTIONS.contains(action)
+                            && BetterMovingConfigs.ALL_HOTKEYS.contains(action)
+                            && BetterMovingConfigs.STANDALONE_HOTKEYS.contains(action),
+                    "Missing platform height action registration");
+            check(action.getDefaultStringValue().isEmpty(), "Height actions must default unbound");
+            action.getKeybind().setValueFromString("LEFT_ALT,PAGE_UP");
+            JsonObject hotkeys = new JsonObject();
+            ConfigUtils.writeHotkeys(hotkeys, "hotkeys", BetterMovingConfigs.STANDALONE_HOTKEYS);
+            action.getKeybind().setValueFromString("");
+            ConfigUtils.readHotkeys(hotkeys, "hotkeys", BetterMovingConfigs.STANDALONE_HOTKEYS);
+            check("LEFT_ALT,PAGE_UP".equals(action.getKeybind().getStringValue()),
+                    "Height action hotkey did not persist");
+            action.getKeybind().setValueFromString("");
+        }
+
         check(!BetterMovingConfigs.VOID_PROTECTION_PLATFORM.getDefaultBooleanValue(),
                 "Void protection platform must default to off");
         check(BetterMovingConfigs.GUI_OPTIONS.contains(BetterMovingConfigs.VOID_PROTECTION_PLATFORM),
@@ -110,6 +146,119 @@ public final class VirtualPlatformCompatProbe {
                 "Void protection hotkey did not persist");
         BetterMovingConfigs.VOID_PROTECTION_PLATFORM.setBooleanValue(false);
         BetterMovingConfigs.VOID_PROTECTION_PLATFORM.getKeybind().setValueFromString("");
+    }
+
+    private static void verifyHeightControls(MinecraftClient client, BlockPos floor) {
+        ClientPlayerEntity player = client.player;
+        resetPlayer(client, floor);
+        BetterMovingConfigs.VIRTUAL_PLATFORM_HEIGHT.setDoubleValue(-42.75);
+        check(!VirtualPlatform.shiftHeight(1.0), "Disabled platform accepted a height action");
+        BetterMovingConfigs.VIRTUAL_PLATFORM.setBooleanValue(true);
+        close("Activation replaces the configured height", floor.getY(), platformHeight());
+
+        BetterMovingConfigs.VIRTUAL_PLATFORM_HEIGHT.setValueFromString(Double.toString(floor.getY() - 0.375));
+        player.move(MovementType.SELF, new Vec3d(0.0, -2.0, 0.0));
+        close("Typed fractional height controls collision", floor.getY() - 0.375, player.getY());
+        Vec3d position = player.getPos();
+        var up = (KeybindMulti) BetterMovingConfigs.VIRTUAL_PLATFORM_UP.getKeybind();
+        var down = (KeybindMulti) BetterMovingConfigs.VIRTUAL_PLATFORM_DOWN.getKeybind();
+        check(up.getCallback().onKeyAction(KeyAction.PRESS, up), "Up hotkey was not handled");
+        close("Up adds exactly one block", floor.getY() + 0.625, platformHeight());
+        check(player.getPos().equals(position), "Height action teleported the player");
+        check(!up.getCallback().onKeyAction(KeyAction.RELEASE, up), "Release changed platform height");
+        check(down.getCallback().onKeyAction(KeyAction.PRESS, down), "Down hotkey was not handled");
+        close("Down preserves fractional height", floor.getY() - 0.375, platformHeight());
+        for (double invalid : new double[] {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            BetterMovingConfigs.VIRTUAL_PLATFORM_HEIGHT.setDoubleValue(invalid);
+            close("Non-finite height must be rejected", floor.getY() - 0.375, platformHeight());
+            check(!VirtualPlatform.shiftHeight(invalid), "Non-finite height offset accepted");
+        }
+        BetterMovingConfigs.VIRTUAL_PLATFORM_HEIGHT.setDoubleValue(-42.75);
+        close("Negative platform height", -42.75, platformHeight());
+        verifyHeightGui(client, floor);
+
+        BetterMovingConfigs.VIRTUAL_PLATFORM.setBooleanValue(false);
+        player.setPosition(player.getX(), floor.getY() + 0.125, player.getZ());
+        BetterMovingConfigs.VIRTUAL_PLATFORM.setBooleanValue(true);
+        close("Retoggling discards edited height", floor.getY() + 0.125, platformHeight());
+        client.player = null;
+        try {
+            check(!VirtualPlatform.shiftHeight(1.0), "Missing player accepted a height action");
+        } finally {
+            client.player = player;
+        }
+        player.setPosition(player.getX(), floor.getY() + 1.25, player.getZ());
+        VirtualPlatform.tick(client);
+        close("New session synchronizes height", floor.getY() + 1.25, platformHeight());
+        BetterMovingConfigs.VIRTUAL_PLATFORM.setBooleanValue(false);
+        BetterMovingClient.LOGGER.info("Virtual platform height controls passed: editing, collision, "
+                + "arrows, hotkeys, live field synchronization, invalid input, toggling and session reset");
+    }
+
+    private static void verifyHeightGui(MinecraftClient client, BlockPos floor) {
+        Screen previous = client.currentScreen;
+        BetterMovingConfigScreen screen = new BetterMovingConfigScreen(previous);
+        try {
+            client.setScreen(screen);
+            var getList = GuiListBase.class.getDeclaredMethod("getListWidget");
+            getList.setAccessible(true);
+            WidgetListConfigOptions list = (WidgetListConfigOptions) getList.invoke(screen);
+            list.getSearchBarWidget().setSearchOpen(true);
+            for (char character : "virtualPlatform".toCharArray()) {
+                list.onCharTyped(character, 0);
+            }
+            list.refreshEntries();
+            var widgetsField = WidgetListBase.class.getDeclaredField("listWidgets");
+            widgetsField.setAccessible(true);
+            List<?> widgets = (List<?>) widgetsField.get(list);
+            WidgetConfigOption heightWidget = widgets.stream().map(WidgetConfigOption.class::cast)
+                    .filter(widget -> widget.getEntry().getConfig() == BetterMovingConfigs.VIRTUAL_PLATFORM_HEIGHT)
+                    .findFirst().orElseThrow(() -> new AssertionError("Height field is missing"));
+            var fieldMember = WidgetConfigOptionBase.class.getDeclaredField("textField");
+            fieldMember.setAccessible(true);
+            GuiTextFieldGeneric field = ((TextFieldWrapper<?>) fieldMember.get(heightWidget)).getTextField();
+            close("GUI displays actual height", platformHeight(), Double.parseDouble(field.getText()));
+            field.setFocused(true);
+            field.setText(Double.toString(floor.getY() - 1.625));
+            check(heightWidget.onKeyTyped(GLFW.GLFW_KEY_ENTER, 0, 0), "Enter did not apply height");
+            close("GUI edits platform height", floor.getY() - 1.625, platformHeight());
+
+            var subWidgets = WidgetContainer.class.getDeclaredField("subWidgets");
+            subWidgets.setAccessible(true);
+            for (var action : List.of(
+                    BetterMovingConfigs.VIRTUAL_PLATFORM_UP, BetterMovingConfigs.VIRTUAL_PLATFORM_DOWN)) {
+                WidgetConfigOption actionWidget = widgets.stream().map(WidgetConfigOption.class::cast)
+                        .filter(widget -> widget.getEntry().getConfig() == action)
+                        .findFirst().orElseThrow(() -> new AssertionError("Height action row is missing"));
+                ButtonBase button = ((List<?>) subWidgets.get(actionWidget)).stream()
+                        .filter(ButtonBase.class::isInstance).map(ButtonBase.class::cast)
+                        .findFirst().orElseThrow(() -> new AssertionError("Height action arrow is missing"));
+                double before = platformHeight();
+                check(screen.onMouseClicked(button.getX() + 1, button.getY() + 1, 0),
+                        "Arrow click was not handled");
+                close("Arrow changes height", before + (action == BetterMovingConfigs.VIRTUAL_PLATFORM_UP ? 1 : -1),
+                        platformHeight());
+                heightWidget.render(0, 0, false, new DrawContext(client, client.getBufferBuilders().getEntityVertexConsumers()));
+                close("Visible field follows arrow", platformHeight(), Double.parseDouble(field.getText()));
+            }
+
+            field.setText("NaN");
+            heightWidget.applyNewValueToConfig();
+            close("Invalid GUI input restores actual height", platformHeight(), Double.parseDouble(field.getText()));
+            field.setText("unfinished");
+            VirtualPlatform.shiftHeight(1.0);
+            double changed = platformHeight();
+            client.setScreen(previous);
+            close("Closing the screen preserves the latest height", changed, platformHeight());
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("Could not inspect MaLiLib height controls", e);
+        } finally {
+            client.setScreen(previous);
+        }
+    }
+
+    private static double platformHeight() {
+        return BetterMovingConfigs.VIRTUAL_PLATFORM_HEIGHT.getDoubleValue();
     }
 
     private static void verifyVoidProtectionPlatform(MinecraftClient client, BlockPos floor) {
@@ -258,6 +407,7 @@ public final class VirtualPlatformCompatProbe {
             boat.setVelocity(Vec3d.ZERO);
             boat.updatePassengerPosition(player);
             BetterMovingConfigs.VIRTUAL_PLATFORM.setBooleanValue(true);
+            close("Mounted activation synchronizes height field", floor.getY() + 0.375, platformHeight());
             boat.move(MovementType.SELF, new Vec3d(1.0, -1.0, 1.0));
             close("Mounted activation did not capture the hull height", floor.getY() + 0.375, boat.getY());
             boat.move(MovementType.SELF, new Vec3d(0.0, 1.0, 0.0));

@@ -16,7 +16,6 @@ import net.minecraft.world.World;
 public final class VirtualPlatform {
     private static ClientPlayerEntity anchoredPlayer;
     private static World anchoredWorld;
-    private static double height;
 
     private VirtualPlatform() {
     }
@@ -40,8 +39,22 @@ public final class VirtualPlatform {
                             && boat.getControllingPassenger() == client.player
                     ? boat
                     : client.player;
-            height = support.getBoundingBox().minY;
+            BetterMovingConfigs.VIRTUAL_PLATFORM_HEIGHT.setDoubleValue(support.getBoundingBox().minY);
         }
+    }
+
+    public static boolean shiftHeight(double offset) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        tick(client);
+        if (anchoredPlayer == null || !Double.isFinite(offset)) {
+            return false;
+        }
+        double target = BetterMovingConfigs.VIRTUAL_PLATFORM_HEIGHT.getDoubleValue() + offset;
+        if (!Double.isFinite(target)) {
+            return false;
+        }
+        BetterMovingConfigs.VIRTUAL_PLATFORM_HEIGHT.setDoubleValue(target);
+        return true;
     }
 
     public static List<VoxelShape> addMovementCollision(
@@ -51,6 +64,7 @@ public final class VirtualPlatform {
         }
         // Cover the swept area and vanilla step-up candidates without creating world blocks.
         Box sweep = entity.getBoundingBox().stretch(movement).expand(1.0);
+        double height = BetterMovingConfigs.VIRTUAL_PLATFORM_HEIGHT.getDoubleValue();
         VoxelShape platform = VoxelShapes.cuboid(
                 sweep.minX, height - 1.0, sweep.minZ,
                 sweep.maxX, height, sweep.maxZ);
@@ -61,7 +75,11 @@ public final class VirtualPlatform {
     }
 
     public static boolean intersectsMovementSupport(Entity entity, Box box) {
-        return isActiveFor(entity) && box.minY < height && box.maxY > height - 1.0;
+        if (!isActiveFor(entity)) {
+            return false;
+        }
+        double height = BetterMovingConfigs.VIRTUAL_PLATFORM_HEIGHT.getDoubleValue();
+        return box.minY < height && box.maxY > height - 1.0;
     }
 
     /**
