@@ -35,6 +35,8 @@
   "bettermoving.config.comment.ignoreSlipperyBlocks": "Prevent slipping on blocks.",
   "bettermoving.config.name.noMovementInertia": "No movement inertia",
   "bettermoving.config.comment.noMovementInertia": "Stop horizontal movement immediately when input is released while preserving vanilla movement and ice acceleration when held. Creative flight is unaffected.",
+  "bettermoving.config.name.instantMovementAcceleration": "Instant movement acceleration",
+  "bettermoving.config.comment.instantMovementAcceleration": "Reach the normal ground or air terminal speed on the first movement tick. Respects movement speed and block slipperiness. Creative flight and Elytra flight are unaffected.",
   "bettermoving.config.name.continuousAirJumping": "Continuous air jumping",
   "bettermoving.config.comment.continuousAirJumping": "Repeated midair jumps.",
   "bettermoving.config.name.simulateRiptideAnywhere": "Simulate Riptide anywhere",

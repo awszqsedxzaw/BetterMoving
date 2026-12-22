@@ -8,6 +8,21 @@ public final class MovementInertiaPolicy {
         return enabled && localPlayer;
     }
 
+    public static float resolveInstantAcceleration(
+            boolean enabled,
+            boolean localPlayer,
+            boolean flying,
+            boolean fallFlying,
+            float acceleration,
+            float horizontalDrag) {
+        if (!shouldApply(enabled, localPlayer) || flying || fallFlying
+                || !Float.isFinite(acceleration) || !Float.isFinite(horizontalDrag)
+                || horizontalDrag < 0.0F || horizontalDrag >= 1.0F) {
+            return acceleration;
+        }
+        return acceleration / (1.0F - horizontalDrag);
+    }
+
     public static boolean shouldClearHorizontalMomentum(
             boolean enabled,
             boolean localPlayer,

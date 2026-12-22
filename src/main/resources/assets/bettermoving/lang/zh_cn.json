@@ -35,6 +35,8 @@
   "bettermoving.config.comment.ignoreSlipperyBlocks": "让方块不再脚滑",
   "bettermoving.config.name.noMovementInertia": "移动无惯性",
   "bettermoving.config.comment.noMovementInertia": "松开水平移动输入时立即停止水平移动，按住输入时保留原版移动和冰面加速，不影响跳跃与创造飞行。",
+  "bettermoving.config.name.instantMovementAcceleration": "即时移动加速",
+  "bettermoving.config.comment.instantMovementAcceleration": "开始移动的首个 tick 即达到普通地面或空中的稳定速度，并保留移动速度和方块滑溜度影响。不影响创造飞行和鞘翅滑翔。",
   "bettermoving.config.name.continuousAirJumping": "连续空中跳跃",
   "bettermoving.config.comment.continuousAirJumping": "百段跳",
   "bettermoving.config.name.simulateRiptideAnywhere": "随处模拟激流",
