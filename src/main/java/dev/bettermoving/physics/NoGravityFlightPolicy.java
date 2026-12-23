@@ -29,4 +29,18 @@ public final class NoGravityFlightPolicy {
         int direction = (jumping ? 1 : 0) - (sneaking ? 1 : 0);
         return direction * flySpeed * 3.0F;
     }
+
+    public static double verticalVelocity(
+            double currentVelocity,
+            boolean jumping,
+            boolean sneaking,
+            float flySpeed) {
+        if (jumping && !sneaking) {
+            return Math.max(currentVelocity, verticalInput(true, false, flySpeed));
+        }
+        if (sneaking && !jumping) {
+            return verticalInput(false, true, flySpeed);
+        }
+        return Math.max(0.0, currentVelocity);
+    }
 }

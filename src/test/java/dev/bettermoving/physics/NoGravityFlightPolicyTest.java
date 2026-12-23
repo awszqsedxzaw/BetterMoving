@@ -36,4 +36,18 @@ final class NoGravityFlightPolicyTest {
         assertEquals(0.0, NoGravityFlightPolicy.verticalInput(true, true, 0.05F));
         assertEquals(0.0, NoGravityFlightPolicy.verticalInput(false, false, 0.05F));
     }
+
+    @Test
+    void preservesNormalJumpMomentumAndStopsDownwardDrift() {
+        assertEquals(0.42, NoGravityFlightPolicy.verticalVelocity(
+                0.42, true, false, 0.05F), 1.0E-6);
+        assertEquals(0.15, NoGravityFlightPolicy.verticalVelocity(
+                -0.2, true, false, 0.05F), 1.0E-6);
+        assertEquals(-0.15, NoGravityFlightPolicy.verticalVelocity(
+                0.42, false, true, 0.05F), 1.0E-6);
+        assertEquals(0.2, NoGravityFlightPolicy.verticalVelocity(
+                0.2, false, false, 0.05F), 1.0E-6);
+        assertEquals(0.0, NoGravityFlightPolicy.verticalVelocity(
+                -0.2, false, false, 0.05F), 1.0E-6);
+    }
 }

@@ -91,11 +91,12 @@ public abstract class PlayerEntityMovementMixin {
             return;
         }
 
-        double verticalInput = NoGravityFlightPolicy.verticalInput(
+        double verticalVelocity = NoGravityFlightPolicy.verticalVelocity(
+                player.getVelocity().y,
                 clientPlayer.input.jumping,
                 clientPlayer.input.sneaking,
                 player.getAbilities().getFlySpeed());
-        player.setVelocity(player.getVelocity().x, verticalInput, player.getVelocity().z);
+        player.setVelocity(player.getVelocity().x, verticalVelocity, player.getVelocity().z);
     }
 
     @Inject(method = "travel", at = @At("HEAD"))

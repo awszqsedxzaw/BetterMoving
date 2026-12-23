@@ -18,8 +18,8 @@
 3. 启动游戏，进入单人测试世界。
 4. 按 `L + C` 打开 BetterMoving 配置并启用功能。
 
-已有发行文件见 [GitHub Releases](https://github.com/GloryRedstoneUnion/BetterMoving/releases)。
-要使用当前源码中的 NoFall，请构建 `build/libs/bettermoving-1.15.1.jar`。
+已有发行文件见 [GitHub Releases](https://github.com/awszqsedxzaw/BetterMoving/releases)。
+要使用当前源码中的功能，请构建 `build/libs/bettermoving-1.16.jar`。
 `-sources.jar` 仅供开发阅读，不能作为模组安装。
 
 ## 配置与热键

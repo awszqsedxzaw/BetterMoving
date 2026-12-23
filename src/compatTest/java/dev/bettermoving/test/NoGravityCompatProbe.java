@@ -47,8 +47,10 @@ public final class NoGravityCompatProbe {
             close("Hover velocity", 0.0, player.getVelocity().y);
 
             player.input.jumping = true;
+            player.setVelocity(player.getVelocity().x, 0.42, player.getVelocity().z);
             tick(player);
-            check(player.getVelocity().y > 0.0, "Jump input did not ascend");
+            check(player.getVelocity().y > 0.4,
+                    "No-gravity input reduced normal jump velocity: " + player.getVelocity().y);
             player.input.jumping = false;
 
             player.input.sneaking = true;
